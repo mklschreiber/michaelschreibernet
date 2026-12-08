@@ -1,5 +1,22 @@
 [
   {
+    "id": 4,
+    "titleKey": "projects.projectTitleAhgKompass",
+    "descriptionKey": "projects.projectDescriptionAhgKompass",
+    "technologies": ["Vue.js", "Gemini Live API", "Firebase", "GitHub CI/CD"],
+    "links": [
+      {
+        "url": "https://compass.adlerhealthgrowth.com",
+        "textKey": "projects.projectLinkTextWebsite"
+      }
+    ],
+    "images": [
+      { "base": "/ahg_kompass_phone", "altKey": "projects.screenshotAhgKompassPhoneAlt" },
+      { "base": "/ahg_kompass_tablet", "altKey": "projects.screenshotAhgKompassTabletAlt" },
+      { "base": "/ahg_kompass_macbook", "altKey": "projects.screenshotAhgKompassMacbookAlt" }
+    ]
+  },
+  {
     "id": 1,
     "titleKey": "projects.projectTitle",
     "descriptionKey": "projects.projectDescription",

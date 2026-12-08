@@ -18,6 +18,9 @@ const de: MessageSchema = {
   projects: {
     title: 'Projekte',
     subtitle: 'Eine Auswahl meiner aktuellen Arbeiten',
+    projectTitleAhgKompass: 'AHG Kompass',
+    projectDescriptionAhgKompass:
+      'AHG Kompass ist eine App für Zinzino-Partner. Sie bietet den Partnern die Möglichkeit, das AHG-Wissen interaktiv abzurufen: Über die Gemini Live API sprechen sie per Text oder Sprache mit dem Assistenten über das Wissen.',
     projectTitle: 'myStandby',
     projectDescription:
       'Eine Android App zur Verwaltung von Bereitschaftsdiensten, entwickelt mit Kotlin',
@@ -41,6 +44,10 @@ const de: MessageSchema = {
     screenshotMyStandbyLockScreenCloseUpAlt: 'Nahaufnahme des myStandby-Sperrbildschirm-Widgets',
     screenshotMyStandbyLandingMacbookAlt: 'Landingpage von myStandby dargestellt auf einem MacBook',
     screenshotMyStandbyLandingPhoneAlt: 'Landingpage von myStandby dargestellt auf einem Smartphone',
+    screenshotAhgKompassPhoneAlt:
+      'AHG Kompass auf einem Smartphone: Eine Frau im Sessel stellt im Chat eine Frage und liest die Antwort des Assistenten',
+    screenshotAhgKompassTabletAlt: 'AHG Kompass-Chat auf einem Tablet, gehalten von einer Frau im Sessel vor einem Kamin',
+    screenshotAhgKompassMacbookAlt: 'AHG Kompass-Chat im Browser auf einem MacBook auf einem Holzschreibtisch',
     galleryLabel: 'Bildergalerie: {title}',
   },
   contact: {

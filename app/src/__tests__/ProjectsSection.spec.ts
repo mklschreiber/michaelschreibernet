@@ -74,6 +74,7 @@ describe('ProjectsSection', () => {
 
   it('renders the cards in data order', () => {
     expect(mountProjects('de').findAll('.project-card h3').map((title) => title.text())).toEqual([
+      'AHG Kompass',
       'myStandby',
       'myStandby – LandingPage',
       'michaelschreiber.net',
