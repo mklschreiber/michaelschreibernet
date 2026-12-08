@@ -220,6 +220,22 @@ material.
   `/datenschutz` redirect pages; sitemap sync; the legacy `#/` translation;
   and the history router (clean hrefs, slash-less paths, catch-all,
   `staticPages` in sync with the routes).
+- [AHG Kompass Project Entry](MS-23-ahg-kompass-entry.md) — adds "AHG
+  Kompass" as the new first project card (id 4, first array element) with a
+  de/en description from the issue text (no person named), the chips
+  Vue.js, Gemini Live API, Firebase and GitHub CI/CD, a "Visit website" link
+  to compass.adlerhealthgrowth.com, and the supplied phone, tablet and MacBook pictures as `sips`-made
+  320–1920px JPEG variants (quality 80). The 1408px sources are upscaled for
+  the 1600/1920 variants instead of changing the image model. The files are
+  not cropped; the 16:10 `object-fit: cover` box trims ~6% per side. Lists the
+  order/count-dependent tests that must be updated.
+- [Tests for AHG Kompass Project Entry](MS-23-tests.md) — records the data
+  tests for the new first entry (id 4, exact Interfaces object, chip order,
+  the one website link, phone/tablet/MacBook image order), the 1408px originals and their
+  variants, the exact de/en texts (which also guard that no person is named),
+  the rendered first card on `ProjectsSection` (incl. the filled website link
+  opening in a new tab), and the order/count updates
+  of the MS-1, MS-14 and MS-20 project tests.
 
 ## Reviews
 
@@ -332,6 +348,14 @@ material.
   the MS-20 section URL sync match the concept. Unit tests (1351/1351), lint
   and build pass. Two non-blocking notes (stale test comment, `join` vs
   `resolve` for `outDir`).
+* [Review for AHG Kompass Project Entry](MS-23-review.md) -
+  Round 2: positive. The website link to compass.adlerhealthgrowth.com
+  requested in user review round 1 (revised D2, existing
+  `projectLinkTextWebsite` key, filled button, new tab) is in concept, data
+  and tests; the no-link tests were replaced by link tests. Round 1 results
+  (first entry id 4, texts with no person named, chips, images) still hold.
+  Unit tests (1434/1434), lint and build pass. The round 1 row-gap note no
+  longer applies.
 
 When a feature requires a durable architecture decision, add a concise
 Markdown concept document here, list it in this section, and record the

@@ -16,6 +16,8 @@ export interface MessageSchema {
   projects: {
     title: string
     subtitle: string
+    projectTitleAhgKompass: string
+    projectDescriptionAhgKompass: string
     projectTitle: string
     projectDescription: string
     projectLinkText: string
@@ -35,6 +37,9 @@ export interface MessageSchema {
     screenshotMyStandbyLockScreenCloseUpAlt: string
     screenshotMyStandbyLandingMacbookAlt: string
     screenshotMyStandbyLandingPhoneAlt: string
+    screenshotAhgKompassPhoneAlt: string
+    screenshotAhgKompassTabletAlt: string
+    screenshotAhgKompassMacbookAlt: string
     galleryLabel: string
   }
   contact: {
