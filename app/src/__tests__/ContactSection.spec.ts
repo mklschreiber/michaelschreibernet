@@ -17,6 +17,15 @@
  *   success/error texts, the success message hidden again after 5 s.
  * Asynchronous work is awaited with `flushPromises`; only `setTimeout` is
  * faked (for the 5 s message timeout), no fixed delays.
+ *
+ * MS-24 (docs/architecture/MS-24-styling-improvements.md D6), source level:
+ * the form fields and the submit button keep their MS-20 size through the
+ * dedicated `--font-field` / `--font-button` variables instead of the shrunk
+ * type scale.
+ * User review round 2 (RR2-2, RR2-3), source level: fields 48px high with
+ * `0 12px` padding, the textarea 144px with `10px 12px`, the submit button
+ * unchanged at 56px, and the form card padding `--spacing-card` (28px) /
+ * mobile `--spacing-card-compact` (20px).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -24,6 +33,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import ContactSection from '@/components/sections/ContactSection.vue'
 import ContactForm from '@/components/ContactForm.vue'
+import contactFormSource from '@/components/ContactForm.vue?raw'
 import de from '@/i18n/locales/de'
 import en from '@/i18n/locales/en'
 import type { MessageSchema } from '@/i18n/types'
@@ -223,5 +233,64 @@ describe('ContactForm submission (regression)', () => {
     await fillAndSubmit(wrapper)
 
     expect((wrapper.get('#contact-name').element as HTMLInputElement).value).toBe('Erika Muster')
+  })
+})
+
+describe('ContactForm type styles (source level, MS-24 D6)', () => {
+  const styleSource = contactFormSource.slice(contactFormSource.indexOf('<style'))
+
+  function ruleBody(selector: string): string {
+    return new RegExp(`${selector.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`).exec(styleSource)?.[1] ?? ''
+  }
+
+  it('sets the field text with --font-field', () => {
+    expect(ruleBody('.form-field')).toMatch(/font:\s*var\(--font-field\);/)
+  })
+
+  it('sets the submit button label with --font-button', () => {
+    expect(ruleBody('.submit-btn')).toMatch(/font:\s*var\(--font-button\);/)
+  })
+})
+
+describe('ContactForm round-2 sizes (source level, MS-24 RR2-2, RR2-3)', () => {
+  const styleSource = contactFormSource.slice(contactFormSource.indexOf('<style'))
+  const mobileStart = styleSource.indexOf('@media (max-width: 768px)')
+  const desktopStyles = styleSource.slice(0, mobileStart)
+  const mobileStyles = styleSource.slice(mobileStart)
+
+  function ruleIn(source: string, selector: string): string {
+    return new RegExp(`${selector.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`).exec(source)?.[1] ?? ''
+  }
+
+  it('sizes the input fields 48px high', () => {
+    expect(ruleIn(desktopStyles, '.form-field')).toMatch(/height:\s*48px;/)
+  })
+
+  it('pads the input fields with 0 12px', () => {
+    expect(ruleIn(desktopStyles, '.form-field')).toMatch(/padding:\s*0 12px;/)
+  })
+
+  it('sizes the textarea 144px high', () => {
+    expect(ruleIn(desktopStyles, '.form-field--textarea')).toMatch(/height:\s*144px;/)
+  })
+
+  it('pads the textarea with 10px 12px', () => {
+    expect(ruleIn(desktopStyles, '.form-field--textarea')).toMatch(/padding:\s*10px 12px;/)
+  })
+
+  it('does not override the field sizes on mobile', () => {
+    expect(mobileStyles).not.toMatch(/\.form-field/)
+  })
+
+  it('keeps the submit button 56px high', () => {
+    expect(ruleIn(desktopStyles, '.submit-btn')).toMatch(/height:\s*56px;/)
+  })
+
+  it('pads the form card with --spacing-card on desktop', () => {
+    expect(ruleIn(desktopStyles, '.contact-form')).toMatch(/padding:\s*var\(--spacing-card\);/)
+  })
+
+  it('pads the form card with --spacing-card-compact on mobile', () => {
+    expect(ruleIn(mobileStyles, '.contact-form')).toMatch(/padding:\s*var\(--spacing-card-compact\);/)
   })
 })

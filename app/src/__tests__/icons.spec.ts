@@ -11,6 +11,8 @@ import IconClose from '@/components/icons/IconClose.vue'
 import IconArrowDown from '@/components/icons/IconArrowDown.vue'
 import IconOpenInNew from '@/components/icons/IconOpenInNew.vue'
 import IconSend from '@/components/icons/IconSend.vue'
+import IconExpandMore from '@/components/icons/IconExpandMore.vue'
+import IconExpandLess from '@/components/icons/IconExpandLess.vue'
 
 describe.each([
   ['IconEmail', IconEmail],
@@ -24,6 +26,8 @@ describe.each([
   ['IconArrowDown', IconArrowDown],
   ['IconOpenInNew', IconOpenInNew],
   ['IconSend', IconSend],
+  ['IconExpandMore', IconExpandMore],
+  ['IconExpandLess', IconExpandLess],
 ])('%s', (_name, component) => {
   it('renders exactly one flat, solid-fill svg with a 0 0 24 24 viewBox', () => {
     const wrapper = mount(component)

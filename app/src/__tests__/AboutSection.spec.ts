@@ -22,40 +22,45 @@
  * Component level: `#about` labelled by its `h2` "Über mich", the design
  * subtitle, the profile card (`.card`, `h3` name, portrait with explicit
  * 176×176 size), brand-name chip texts, no X chip (open question 1), the
- * timeline limited to `latestTimelineEntries` with `h3` employers in the
+ * full CV timeline (`timelineEntries`, MS-24 D9a) with `h3` employers in the
  * localized texts, and the `aria-hidden` dashed fade-out connector.
- * User review round 1 (R3): the stagger `--delay` (index × 0.15s) on each
- * entry, no entry visible before the observer reports, and only the
- * intersecting entry turning visible (the stub keeps the observer callback
- * and is called synchronously). The animation itself is a manual check.
+ * The MS-20 R3 fly-in animation (stagger `--delay`, visibility observer) was
+ * removed by MS-24 user review round 4 (RR4-1); the timeline renders statically:
+ * no entry carries a `--delay` style or the `timeline-entry--visible` class,
+ * all 8 entries still render, and no `IntersectionObserver` is created.
+ *
+ * Testing concept — MS-24 Styling improvements (AboutSection peek timeline)
+ *
+ * Jira: https://mklschreiber.atlassian.net/browse/MS-24
+ * Architecture: docs/architecture/MS-24-styling-improvements.md (D9, D9a, D11, U2).
+ * Test concept: docs/architecture/MS-24-tests.md.
+ *
+ * Component level: all 8 CV entries render (U2) in two labelled `ol` lists —
+ * 2 entries outside, 6 inside the `PeekCollapse` region `#timeline-more`
+ * (second list `start="3"`); the fade connector sits inside the region;
+ * `timeline-entry--first` only on the first entry; sides alternate across
+ * both lists; tonal toggle with "Mehr anzeigen" / "Show more" and
+ * "Weniger anzeigen" / "Show less". With ≤ 2 CV entries (`@/data/timeline`
+ * mocked via `vi.doMock` + fresh import) no toggle is rendered and the fade
+ * connector follows the single list. Source level: collapsed height
+ * 130px / 110px mobile and the -10px toggle offsets.
+ * User review round 2 (RR2-2), source level: the profile card padding is
+ * `--spacing-card` (28px) / mobile `--spacing-card-compact` (20px).
  */
-import { describe, it, expect, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { createI18n } from 'vue-i18n'
 import { createRouter, createMemoryHistory } from 'vue-router'
+import type { Component } from 'vue'
 import AboutSection from '@/components/sections/AboutSection.vue'
-import { latestTimelineEntries } from '@/data/timeline'
+import aboutSectionSource from '@/components/sections/AboutSection.vue?raw'
+import PeekCollapse from '@/components/PeekCollapse.vue'
+import { timelineEntries } from '@/data/timeline'
 import de from '@/i18n/locales/de'
 import en from '@/i18n/locales/en'
 import type { MessageSchema } from '@/i18n/types'
 
-/** Callback of the most recent observer, so tests can report intersections synchronously. */
-let observerCallback: IntersectionObserverCallback | null = null
-
-vi.stubGlobal(
-  'IntersectionObserver',
-  class {
-    constructor(callback: IntersectionObserverCallback) {
-      observerCallback = callback
-    }
-    observe = vi.fn()
-    unobserve = vi.fn()
-    disconnect = vi.fn()
-  },
-)
-
-function createWrapper(locale: 'de' | 'en' = 'de') {
+function createWrapper(locale: 'de' | 'en' = 'de', component: Component = AboutSection) {
   const i18n = createI18n<[MessageSchema], 'de' | 'en'>({
     legacy: false,
     locale,
@@ -72,7 +77,7 @@ function createWrapper(locale: 'de' | 'en' = 'de') {
       { path: '/privacy', component: { template: '<div />' } },
     ],
   })
-  return mount(AboutSection, { global: { plugins: [i18n, router] } })
+  return mount(component, { global: { plugins: [i18n, router] } })
 }
 
 describe('AboutSection', () => {
@@ -230,10 +235,10 @@ describe('AboutSection', () => {
     expect(wrapper.find('ol').exists()).toBe(true)
   })
 
-  it('renders only the 3 newest timeline entries', () => {
+  it('renders all 8 CV entries (MS-24 U2)', () => {
     const wrapper = createWrapper()
     const entries = wrapper.findAll('[data-entry-id]')
-    expect(entries).toHaveLength(3)
+    expect(entries).toHaveLength(8)
   })
 
   it('first entry has data-entry-id mercedesBenz (most recent)', () => {
@@ -310,9 +315,9 @@ describe('AboutSection — onepage section (MS-20)', () => {
     expect(createWrapper().find('a[href*="x.com"], a[href*="twitter.com"]').exists()).toBe(false)
   })
 
-  it('renders the timeline entries of latestTimelineEntries in order', () => {
+  it('renders the timeline entries of timelineEntries in order', () => {
     expect(createWrapper().findAll('[data-entry-id]').map((item) => item.attributes('data-entry-id'))).toEqual(
-      latestTimelineEntries.map((entry) => entry.id),
+      timelineEntries.map((entry) => entry.id),
     )
   })
 
@@ -321,11 +326,12 @@ describe('AboutSection — onepage section (MS-20)', () => {
       de.about.timeline.entries.mercedesBenz.company,
       de.about.timeline.entries.daimlerTssSenior.company,
       de.about.timeline.entries.daimlerTssConsultant.company,
+      de.about.timeline.entries.uniUlm.company,
+      de.about.timeline.entries.daimlerWerkstudent.company,
+      de.about.timeline.entries.hsUlm.company,
+      de.about.timeline.entries.toUlm.company,
+      de.about.timeline.entries.asys.company,
     ])
-  })
-
-  it('renders no older CV entries', () => {
-    expect(createWrapper().find('[data-entry-id="uniUlm"]').exists()).toBe(false)
   })
 
   it('ends the timeline with a fade-out connector hidden from assistive technology', () => {
@@ -333,30 +339,188 @@ describe('AboutSection — onepage section (MS-20)', () => {
   })
 })
 
-describe('AboutSection — timeline fly-in (MS-20 R3)', () => {
-  it('staggers the entries with --delay index × 0.15s', () => {
-    const wrapper = createWrapper()
-    const delays = wrapper
-      .findAll('[data-entry-id]')
-      .map((entry) => (entry.element as HTMLElement).style.getPropertyValue('--delay'))
-    expect(delays).toEqual(['0s', '0.15s', '0.3s'])
+describe('AboutSection — peek timeline (MS-24 D9, D9a)', () => {
+  it('splits the timeline into two lists', () => {
+    expect(createWrapper().findAll('ol.timeline__list')).toHaveLength(2)
   })
 
-  it('shows no entry as visible before the observer reports', () => {
-    const wrapper = createWrapper()
-    expect(wrapper.findAll('.timeline-entry--visible')).toHaveLength(0)
-  })
-
-  it('marks only the intersecting entry as visible', async () => {
-    const wrapper = createWrapper()
-    const first = wrapper.get('[data-entry-id="mercedesBenz"]').element
-    observerCallback?.(
-      [{ isIntersecting: true, target: first } as unknown as IntersectionObserverEntry],
-      {} as IntersectionObserver,
-    )
-    await nextTick()
-    expect(wrapper.findAll('.timeline-entry--visible').map((entry) => entry.attributes('data-entry-id'))).toEqual([
-      'mercedesBenz',
+  it('labels both timeline lists', () => {
+    expect(createWrapper('de').findAll('ol.timeline__list').map((list) => list.attributes('aria-label'))).toEqual([
+      'Beruflicher Werdegang',
+      'Beruflicher Werdegang',
     ])
+  })
+
+  it('shows the 2 newest entries outside the collapsible region', () => {
+    expect(
+      createWrapper()
+        .findAll('.timeline > ol.timeline__list [data-entry-id]')
+        .map((entry) => entry.attributes('data-entry-id')),
+    ).toEqual(['mercedesBenz', 'daimlerTssSenior'])
+  })
+
+  it('puts the remaining 6 entries into #timeline-more', () => {
+    expect(
+      createWrapper()
+        .findAll('#timeline-more [data-entry-id]')
+        .map((entry) => entry.attributes('data-entry-id')),
+    ).toEqual(timelineEntries.slice(2).map((entry) => entry.id))
+  })
+
+  it('continues the numbering of the second list at 3', () => {
+    expect(createWrapper().get('#timeline-more ol').attributes('start')).toBe('3')
+  })
+
+  it('places the fade connector inside the collapsible region', () => {
+    expect(createWrapper().find('#timeline-more .timeline__fade').exists()).toBe(true)
+  })
+
+  it('renders exactly one fade connector', () => {
+    expect(createWrapper().findAll('.timeline__fade')).toHaveLength(1)
+  })
+
+  it('marks only the first entry with timeline-entry--first', () => {
+    expect(
+      createWrapper()
+        .findAll('.timeline-entry--first')
+        .map((entry) => entry.attributes('data-entry-id')),
+    ).toEqual(['mercedesBenz'])
+  })
+
+  it('keeps alternating sides across both lists', () => {
+    expect(
+      createWrapper()
+        .findAll('[data-entry-id]')
+        .map((entry) => (entry.classes('timeline-entry--left') ? 'left' : 'right')),
+    ).toEqual(['left', 'right', 'left', 'right', 'left', 'right', 'left', 'right'])
+  })
+
+  it('uses the tonal toggle variant on the light surface', () => {
+    expect(createWrapper().getComponent(PeekCollapse).props('variant')).toBe('tonal')
+  })
+
+  it('points the toggle at #timeline-more', () => {
+    expect(createWrapper().get('.peek-collapse__toggle').attributes('aria-controls')).toBe('timeline-more')
+  })
+
+  it('labels the collapsed toggle "Mehr anzeigen" in German', () => {
+    expect(createWrapper('de').get('.peek-collapse__toggle').text()).toBe('Mehr anzeigen')
+  })
+
+  it('labels the collapsed toggle "Show more" in English', () => {
+    expect(createWrapper('en').get('.peek-collapse__toggle').text()).toBe('Show more')
+  })
+
+  it('labels the expanded toggle "Weniger anzeigen" in German', async () => {
+    const wrapper = createWrapper('de')
+
+    await wrapper.get('.peek-collapse__toggle').trigger('click')
+
+    expect(wrapper.get('.peek-collapse__toggle').text()).toBe('Weniger anzeigen')
+  })
+
+  it('labels the expanded toggle "Show less" in English', async () => {
+    const wrapper = createWrapper('en')
+
+    await wrapper.get('.peek-collapse__toggle').trigger('click')
+
+    expect(wrapper.get('.peek-collapse__toggle').text()).toBe('Show less')
+  })
+})
+
+describe('AboutSection — at most 2 CV entries (MS-24 D9)', () => {
+  afterEach(() => {
+    vi.doUnmock('@/data/timeline')
+    vi.resetModules()
+  })
+
+  async function createWrapperWithEntries(count: number) {
+    vi.resetModules()
+    vi.doMock('@/data/timeline', () => ({ timelineEntries: timelineEntries.slice(0, count) }))
+    const { default: Section } = await import('@/components/sections/AboutSection.vue')
+    return createWrapper('de', Section)
+  }
+
+  it('renders no toggle for 2 entries', async () => {
+    expect((await createWrapperWithEntries(2)).find('.peek-collapse__toggle').exists()).toBe(false)
+  })
+
+  it('renders a single timeline list for 2 entries', async () => {
+    expect((await createWrapperWithEntries(2)).findAll('ol.timeline__list')).toHaveLength(1)
+  })
+
+  it('still ends the timeline with the fade connector for 2 entries', async () => {
+    expect((await createWrapperWithEntries(2)).find('.timeline > .timeline__fade').exists()).toBe(true)
+  })
+})
+
+describe('AboutSection peek CSS (source level, MS-24 D9)', () => {
+  const styleSource = aboutSectionSource.slice(aboutSectionSource.indexOf('<style'))
+  const mobileBlock = styleSource.slice(styleSource.indexOf('@media (max-width: 768px)'))
+  const moreRule = /\.timeline__more\s*\{([^}]*)\}/.exec(styleSource)?.[1] ?? ''
+
+  it('clips the collapsed timeline to 130px on desktop', () => {
+    expect(moreRule).toMatch(/--peek-collapsed-height:\s*130px;/)
+  })
+
+  it('clips the collapsed timeline to 110px on mobile', () => {
+    expect(mobileBlock).toMatch(/\.timeline__more\s*\{[^}]*--peek-collapsed-height:\s*110px;/)
+  })
+
+  it('pulls the toggle row up by 10px', () => {
+    expect(moreRule).toMatch(/--peek-toggle-offset:\s*-10px;/)
+  })
+
+  it('keeps the expanded toggle row pulled up by 10px (unchanged by MS-24 R2)', () => {
+    expect(moreRule).toMatch(/--peek-toggle-offset-expanded:\s*-10px;/)
+  })
+})
+
+describe('AboutSection profile card padding (source level, MS-24 RR2-2)', () => {
+  const styleSource = aboutSectionSource.slice(aboutSectionSource.indexOf('<style'))
+  const mobileStart = styleSource.indexOf('@media (max-width: 768px)')
+  const profileRule = (source: string) => /\.profile-card\s*\{([^}]*)\}/.exec(source)?.[1] ?? ''
+
+  it('pads the profile card with --spacing-card on desktop', () => {
+    expect(profileRule(styleSource.slice(0, mobileStart))).toMatch(/padding:\s*var\(--spacing-card\);/)
+  })
+
+  it('pads the profile card with --spacing-card-compact on mobile', () => {
+    expect(profileRule(styleSource.slice(mobileStart))).toMatch(/padding:\s*var\(--spacing-card-compact\);/)
+  })
+})
+
+describe('AboutSection — static timeline (MS-24 RR4-1)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('still renders all 8 CV entries', () => {
+    expect(createWrapper().findAll('[data-entry-id]')).toHaveLength(8)
+  })
+
+  it('sets no --delay style on any entry', () => {
+    expect(
+      createWrapper()
+        .findAll('[data-entry-id]')
+        .filter((entry) => (entry.element as HTMLElement).style.getPropertyValue('--delay') !== ''),
+    ).toHaveLength(0)
+  })
+
+  it('marks no entry with timeline-entry--visible', () => {
+    expect(createWrapper().findAll('.timeline-entry--visible')).toHaveLength(0)
+  })
+
+  it('creates no IntersectionObserver for the timeline', () => {
+    const observerConstructor = vi.fn()
+    vi.stubGlobal('IntersectionObserver', observerConstructor)
+
+    createWrapper()
+
+    expect(observerConstructor).not.toHaveBeenCalled()
+  })
+
+  it('no longer references the removed fly-in composable', () => {
+    expect(aboutSectionSource).not.toMatch(/useTimelineAnimation|--delay|visibilityMap/)
   })
 })

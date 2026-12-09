@@ -28,12 +28,19 @@ const { sectionHref, goToSection } = useSectionNavigation()
 
 <style scoped>
 .home-section {
-  min-height: max(560px, calc(100svh - var(--nav-height)));
+  margin-top: calc(-1 * var(--nav-height));
+  min-height: max(640px, 100svh);
+  padding: 144px var(--page-padding-inline);
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: linear-gradient(180deg, var(--color-surface-container-low), var(--color-surface));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-gradient-end) 24%, var(--color-surface)),
+    color-mix(in srgb, var(--color-gradient-end) 10%, var(--color-surface)) 60%,
+    var(--color-surface)
+  );
 }
 
 .home-section__content {
@@ -44,7 +51,7 @@ const { sectionHref, goToSection } = useSectionNavigation()
 }
 
 .home-section__logo {
-  width: 360px;
+  width: 300px;
   max-width: 100%;
   height: auto;
   margin-bottom: var(--spacing-2xl);
@@ -98,8 +105,12 @@ const { sectionHref, goToSection } = useSectionNavigation()
 }
 
 @media (max-width: 768px) {
+  .home-section {
+    padding: 120px var(--page-padding-inline);
+  }
+
   .home-section__logo {
-    width: 240px;
+    width: 200px;
     margin-bottom: 40px;
   }
 

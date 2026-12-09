@@ -5,10 +5,10 @@ import type { TimelineEntry } from '@/data/timeline'
 interface Props {
   entry: TimelineEntry
   side: 'left' | 'right'
-  isVisible: boolean
+  first?: boolean
 }
 
-defineProps<Props>()
+withDefaults(defineProps<Props>(), { first: false })
 
 const { t } = useI18n()
 </script>
@@ -16,7 +16,7 @@ const { t } = useI18n()
 <template>
   <li
     class="timeline-entry"
-    :class="[`timeline-entry--${side}`, { 'timeline-entry--visible': isVisible }]"
+    :class="[`timeline-entry--${side}`, { 'timeline-entry--first': first }]"
     :data-entry-id="entry.id"
   >
     <div class="timeline-entry__axis" aria-hidden="true">
@@ -36,30 +36,6 @@ const { t } = useI18n()
 .timeline-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
-}
-
-.timeline-entry__dot,
-.timeline-entry__card {
-  opacity: 0;
-  transform: translateY(30px);
-  transition:
-    opacity 0.6s ease-out var(--delay, 0s),
-    transform 0.6s ease-out var(--delay, 0s);
-}
-
-.timeline-entry--visible .timeline-entry__dot,
-.timeline-entry--visible .timeline-entry__card {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .timeline-entry__dot,
-  .timeline-entry__card {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
 }
 
 .timeline-entry__axis {
@@ -103,7 +79,7 @@ const { t } = useI18n()
   background: var(--color-surface);
 }
 
-.timeline-entry:first-child .timeline-entry__dot {
+.timeline-entry--first .timeline-entry__dot {
   margin-top: 60px;
 }
 
@@ -111,12 +87,12 @@ const { t } = useI18n()
   padding-bottom: var(--spacing-xl);
 }
 
-.timeline-entry:first-child .timeline-entry__cell {
+.timeline-entry--first .timeline-entry__cell {
   padding-top: var(--spacing-xl);
 }
 
 .timeline-entry__card {
-  padding: var(--spacing-lg);
+  padding: var(--spacing-card-compact);
   border: 1px solid var(--color-outline-variant);
   border-radius: var(--radius-lg);
   background: var(--color-surface);

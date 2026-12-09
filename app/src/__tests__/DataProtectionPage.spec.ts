@@ -8,6 +8,11 @@
  * must each individually become a `tel:`/`mailto:` link. This is a long,
  * mostly-static legal page, so the assertions query narrowly by href
  * pattern rather than snapshotting the whole rendered page.
+ *
+ * MS-24 (docs/architecture/MS-24-styling-improvements.md D4, D7), source
+ * level: the legal page overrides the larger `.section` block padding with
+ * `padding-block: var(--spacing-3xl)` (mobile 48px), so its spacing below the
+ * in-flow header stays unchanged.
  */
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -15,6 +20,7 @@ import AppNavigation from '@/components/AppNavigation.vue'
 import { createI18n } from 'vue-i18n'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import DataProtectionPage from '@/views/DataProtectionPage.vue'
+import pageSource from '@/views/DataProtectionPage.vue?raw'
 import de from '@/i18n/locales/de'
 import en from '@/i18n/locales/en'
 import type { MessageSchema } from '@/i18n/types'
@@ -84,5 +90,18 @@ describe('DataProtectionPage — shared onepage header (MS-20)', () => {
 
   it('renders exactly one h1', () => {
     expect(createWrapper().findAll('h1')).toHaveLength(1)
+  })
+})
+
+describe('DataProtectionPage — legal page spacing (source level, MS-24 D4)', () => {
+  const styleSource = pageSource.slice(pageSource.indexOf('<style'))
+  const mobileStart = styleSource.indexOf('@media (max-width: 768px)')
+
+  it('keeps the 64px block padding on desktop', () => {
+    expect(styleSource.slice(0, mobileStart)).toMatch(/\.legal-page\s*\{\s*padding-block:\s*var\(--spacing-3xl\);/)
+  })
+
+  it('keeps the 48px block padding on mobile', () => {
+    expect(styleSource.slice(mobileStart)).toMatch(/\.legal-page\s*\{\s*padding-block:\s*48px;/)
   })
 })

@@ -61,68 +61,72 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 <template>
   <header class="nav-header">
     <div class="nav-container">
-      <a
-        class="brand"
-        :href="sectionHref('home')"
-        @click="onSectionClick('home', $event)"
-        @pointerenter="onPointerEnter"
-        @pointerleave="onPointerLeave"
-      >
-        <span class="brand__mark" aria-hidden="true">
-          <img class="brand__mark-image" src="/logo_simple_white.svg" alt="" />
-        </span>
-        <span class="brand__name">
-          <span class="brand__sr">{{ BRAND_TITLE }}</span>
-          <span class="brand__title" aria-hidden="true" :data-phase="phase">
-            <span class="brand__ghost"
-              ><span class="brand__first">{{ fullFirst }}</span
-              ><span class="brand__strong">{{ fullStrong }}</span
-              ><span class="brand__tld">{{ fullTld }}</span
-              ><span class="brand__cursor"></span
-            ></span>
-            <span class="brand__typed"
-              ><span class="brand__first">{{ first }}</span
-              ><span class="brand__strong">{{ strong }}</span
-              ><span class="brand__tld">{{ tld }}</span
-              ><span
-                class="brand__cursor"
-                :class="{ 'brand__cursor--blinking': phase === 'idle' }"
-              ></span
-            ></span>
-          </span>
-        </span>
-      </a>
+      <div class="nav-pill">
+        <div class="nav-bar">
+          <a
+            class="brand"
+            :href="sectionHref('home')"
+            @click="onSectionClick('home', $event)"
+            @pointerenter="onPointerEnter"
+            @pointerleave="onPointerLeave"
+          >
+            <span class="brand__mark" aria-hidden="true">
+              <img class="brand__mark-image" src="/logo_simple_white.svg" alt="" />
+            </span>
+            <span class="brand__name">
+              <span class="brand__sr">{{ BRAND_TITLE }}</span>
+              <span class="brand__title" aria-hidden="true" :data-phase="phase">
+                <span class="brand__ghost"
+                  ><span class="brand__first">{{ fullFirst }}</span
+                  ><span class="brand__strong">{{ fullStrong }}</span
+                  ><span class="brand__tld">{{ fullTld }}</span
+                  ><span class="brand__cursor"></span
+                ></span>
+                <span class="brand__typed"
+                  ><span class="brand__first">{{ first }}</span
+                  ><span class="brand__strong">{{ strong }}</span
+                  ><span class="brand__tld">{{ tld }}</span
+                  ><span
+                    class="brand__cursor"
+                    :class="{ 'brand__cursor--blinking': phase === 'idle' }"
+                  ></span
+                ></span>
+              </span>
+            </span>
+          </a>
 
-      <button
-        ref="menuButton"
-        type="button"
-        class="menu-button"
-        :aria-label="t('nav.menu')"
-        :aria-expanded="isMenuOpen"
-        aria-controls="main-navigation"
-        @click="toggleMenu"
-      >
-        <span class="menu-button__icon">
-          <IconClose v-if="isMenuOpen" />
-          <IconMenu v-else />
-        </span>
-      </button>
+          <button
+            ref="menuButton"
+            type="button"
+            class="menu-button"
+            :aria-label="t('nav.menu')"
+            :aria-expanded="isMenuOpen"
+            aria-controls="main-navigation"
+            @click="toggleMenu"
+          >
+            <span class="menu-button__icon">
+              <IconClose v-if="isMenuOpen" />
+              <IconMenu v-else />
+            </span>
+          </button>
+        </div>
 
-      <nav
-        id="main-navigation"
-        :class="['navigation', { 'is-open': isMenuOpen }]"
-        :aria-label="t('nav.mainLabel')"
-      >
-        <a
-          v-for="item in navItems"
-          :key="item.id"
-          :href="sectionHref(item.id)"
-          :class="['nav-link', { 'is-active': activeSection === item.id }]"
-          :aria-current="activeSection === item.id ? 'true' : undefined"
-          @click="onSectionClick(item.id, $event)"
-          >{{ t(item.labelKey) }}</a
+        <nav
+          id="main-navigation"
+          :class="['navigation', { 'is-open': isMenuOpen }]"
+          :aria-label="t('nav.mainLabel')"
         >
-      </nav>
+          <a
+            v-for="item in navItems"
+            :key="item.id"
+            :href="sectionHref(item.id)"
+            :class="['nav-link', { 'is-active': activeSection === item.id }]"
+            :aria-current="activeSection === item.id ? 'true' : undefined"
+            @click="onSectionClick(item.id, $event)"
+            >{{ t(item.labelKey) }}</a
+          >
+        </nav>
+      </div>
     </div>
   </header>
 </template>
@@ -133,21 +137,32 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
   top: 0;
   z-index: var(--z-sticky);
   height: var(--nav-height);
-  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  border-bottom: 1px solid var(--color-outline-variant);
 }
 
 .nav-container {
   max-width: calc(var(--container-max-width) + 2 * var(--page-padding-inline));
   height: 100%;
   margin: 0 auto;
-  padding: 0 var(--page-padding-inline);
+  padding: 12px var(--page-padding-inline);
+}
+
+.nav-pill {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   gap: var(--spacing-lg);
+  height: 56px;
+  padding: 0 8px 0 12px;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  border: 1px solid var(--color-outline-variant);
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
 }
 
 .brand {
@@ -164,9 +179,9 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  padding: 8px;
+  width: 40px;
+  height: 40px;
+  padding: 6px;
   border-radius: var(--radius-md);
   background: var(--gradient-brand-mark);
 }
@@ -178,8 +193,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 }
 
 .brand__name {
-  font-size: 24px;
-  line-height: 32px;
+  font-size: 20px;
+  line-height: 28px;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
@@ -280,9 +295,9 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 .nav-link {
   display: inline-flex;
   align-items: center;
-  height: 48px;
+  height: 44px;
   padding: 0 16px;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   font: var(--font-label-md);
   color: var(--color-on-surface-variant);
   text-decoration: none;
@@ -300,19 +315,33 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 
 @media (max-width: 768px) {
   .nav-container {
-    padding: 0 16px 0 var(--page-padding-inline);
+    padding: 0;
+  }
+
+  .nav-pill {
+    position: absolute;
+    top: 8px;
+    left: 16px;
+    right: 16px;
+    display: block;
+    height: auto;
+    padding: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .nav-bar {
+    justify-content: space-between;
     gap: var(--spacing-3);
+    height: 54px;
+    padding: 0 4px 0 16px;
   }
 
   .brand__mark {
-    width: 40px;
-    height: 40px;
-    padding: 6px;
-  }
-
-  .brand__name {
-    font-size: 20px;
-    line-height: 28px;
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .menu-button {
@@ -321,17 +350,11 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
 
   .navigation {
     display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    padding: 8px 0 16px;
-    background: var(--color-surface);
+    padding: 8px;
     border-top: 1px solid var(--color-outline-variant);
-    border-bottom: 1px solid var(--color-outline-variant);
   }
 
   .navigation.is-open {
@@ -341,9 +364,9 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
   .nav-link {
     display: flex;
     width: 100%;
-    height: 56px;
-    padding: 0 24px;
-    border-radius: 0;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: var(--radius-md);
   }
 }
 </style>

@@ -1,0 +1,20 @@
+97c97
+< <article style="color: #1d1470; background: rgba(255,255,255,.52); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgba(10,5,60,.25), inset 0 1px 0 rgba(255,255,255,.25); border-radius: 28px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; align-items: start; column-gap: 40px; row-gap: 20px">
+---
+> <article style="color: #1d1470; background: rgba(255,255,255,.52); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgba(10,5,60,.25), inset 0 1px 0 rgba(255,255,255,.25); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; align-items: start; column-gap: 40px; row-gap: 20px">
+118c118
+< <article style="color: #1d1470; background: rgba(255,255,255,.52); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgba(10,5,60,.25), inset 0 1px 0 rgba(255,255,255,.25); border-radius: 28px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; align-items: start; column-gap: 40px; row-gap: 20px">
+---
+> <article style="color: #1d1470; background: rgba(255,255,255,.52); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgba(10,5,60,.25), inset 0 1px 0 rgba(255,255,255,.25); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; align-items: start; column-gap: 40px; row-gap: 20px">
+142c142
+< <article style="color: #1d1470; background: rgba(255,255,255,.52); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgba(10,5,60,.25), inset 0 1px 0 rgba(255,255,255,.25); border-radius: 28px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; align-items: start; column-gap: 40px; row-gap: 20px">
+---
+> <article style="color: #1d1470; background: rgba(255,255,255,.52); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 24px rgba(10,5,60,.25), inset 0 1px 0 rgba(255,255,255,.25); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; align-items: start; column-gap: 40px; row-gap: 20px">
+174c174
+< <div class="card" style="border-radius: 28px; padding: 28px; display: flex; align-items: center; gap: 48px">
+---
+> <div class="card" style="border-radius: 16px; padding: 28px; display: flex; align-items: center; gap: 48px">
+286c286
+< <form class="card" style="border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 24px" onsubmit="return false">
+---
+> <form class="card" style="border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 24px" onsubmit="return false">

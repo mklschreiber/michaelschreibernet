@@ -106,7 +106,6 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 28px;
   --radius-full: 9999px;
 
   /* Transitions */
@@ -121,22 +120,26 @@
   --spacing-xl: 32px;
   --spacing-2xl: 48px;
   --spacing-3xl: 64px;
-  --spacing-card: 36px;
+  --spacing-card: 28px;
+  --spacing-card-compact: 20px;
 
-  /* Type styles */
-  --font-display-lg: 700 52px/60px var(--font-family-base);
-  --font-display-sm: 700 44px/52px var(--font-family-base);
-  --font-headline-lg: 700 32px/40px var(--font-family-base);
-  --font-headline-md: 700 28px/36px var(--font-family-base);
-  --font-title-lg: 600 22px/28px var(--font-family-base);
-  --font-title-md: 500 20px/28px var(--font-family-base);
-  --font-body-lg: 400 22px/32px var(--font-family-base);
-  --font-body-md: 400 20px/28px var(--font-family-base);
-  --font-body-sm: 400 18px/28px var(--font-family-base);
-  --font-label-lg: 600 18px/24px var(--font-family-base);
-  --font-label-md: 500 18px/24px var(--font-family-base);
-  --font-label-sm: 500 16px/24px var(--font-family-base);
-  --font-label-xs: 500 14px/20px var(--font-family-base);
+  /* Type styles: MS-24 scale, one step below the tokens.json scale */
+  --font-display-lg: 700 44px/52px var(--font-family-base);
+  --font-display-sm: 700 38px/46px var(--font-family-base);
+  --font-headline-lg: 700 28px/36px var(--font-family-base);
+  --font-headline-md: 700 24px/32px var(--font-family-base);
+  --font-headline-sm: 700 22px/30px var(--font-family-base);
+  --font-title-lg: 600 19px/26px var(--font-family-base);
+  --font-title-md: 500 18px/26px var(--font-family-base);
+  --font-body-lg: 400 19px/28px var(--font-family-base);
+  --font-body-md: 400 18px/26px var(--font-family-base);
+  --font-body-sm: 400 16px/26px var(--font-family-base);
+  --font-label-lg: 600 16px/22px var(--font-family-base);
+  --font-label-md: 500 16px/22px var(--font-family-base);
+  --font-label-sm: 500 15px/22px var(--font-family-base);
+  --font-label-xs: 500 13px/18px var(--font-family-base);
+  --font-field: 400 16px/24px var(--font-family-base);
+  --font-button: 600 18px/24px var(--font-family-base);
 
   --font-weight-normal: 400;
   --font-weight-semibold: 600;
@@ -152,13 +155,13 @@
 
   /* Layout */
   --nav-height: 80px;
-  --container-max-width: 1180px;
+  --container-max-width: 1120px;
   --page-padding-inline: 32px;
 }
 
 @media (max-width: 768px) {
   :root {
     --nav-height: 72px;
-    --page-padding-inline: 24px;
+    --page-padding-inline: 16px;
   }
 }

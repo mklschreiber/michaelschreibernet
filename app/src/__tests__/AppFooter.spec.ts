@@ -8,7 +8,7 @@
  * Source level (`AppFooter.vue?raw`): jsdom applies no scoped CSS and computes
  * no layout, so the box-model contract is checked in the style block — the
  * footer row includes the page padding in its max width, like `.section`, so
- * its content box is the 1180px content width. The visual alignment with the
+ * its content box is the 1120px content width. The visual alignment with the
  * section titles is a manual browser check. Footer links and copyright are
  * covered in App.spec.ts.
  */
