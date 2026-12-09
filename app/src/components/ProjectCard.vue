@@ -19,12 +19,12 @@ const IMAGE_WIDTHS = [320, 640, 960, 1280, 1600, 1920]
 const IMAGE_DEFAULT_WIDTH = 960
 const IMAGE_FULL_WIDTH = 1920
 /**
- * Rendered slide width: mobile 86% of (100vw - 2×24 section - 2×24 card - 2×1 border);
- * desktop 84% of the 5/12 column of (100vw - 2×32 - 2×36 - 2×1 - 48 gap), capped at the
- * 1180px content width. Keep in sync with the styles below.
+ * Rendered slide width: mobile 86% of (100vw - 2×16 section - 2×20 card - 2×1 border);
+ * desktop 84% of the 1/2 column of (100vw - 2×32 - 2×24 - 2×1 - 40 gap), capped at the
+ * 1120px content width. Keep in sync with the styles below.
  */
 const IMAGE_SIZES =
-  '(max-width: 768px) calc((100vw - 98px) * 0.86), (max-width: 1244px) calc((100vw - 186px) * 0.35), 371px'
+  '(max-width: 768px) calc((100vw - 74px) * 0.86), (max-width: 1184px) calc((100vw - 154px) * 0.42), 433px'
 
 const TAG_COLORS = ['lilac', 'sand', 'rose'] as const
 
@@ -98,28 +98,30 @@ function revealImage(event: FocusEvent) {
       rotate-disabled
       @hide="lightboxVisible = false"
     />
-    <p class="project-card__description">{{ t(project.descriptionKey) }}</p>
-    <div class="technologies">
-      <span
-        v-for="(tech, index) in project.technologies"
-        :key="tech"
-        :class="['tech-badge', `tech-badge--${tagColor(index)}`]"
-      >
-        {{ tech }}
-      </span>
-    </div>
-    <div v-if="project.links?.length" class="project-links">
-      <a
-        v-for="(link, index) in project.links"
-        :key="link.url"
-        :href="link.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        :class="['project-link', index === 0 ? 'project-link--filled' : 'project-link--outlined']"
-      >
-        {{ t(link.textKey) }}
-        <span class="project-link__icon"><IconOpenInNew /></span>
-      </a>
+    <div class="project-card__body">
+      <p class="project-card__description">{{ t(project.descriptionKey) }}</p>
+      <div class="technologies">
+        <span
+          v-for="(tech, index) in project.technologies"
+          :key="tech"
+          :class="['tech-badge', `tech-badge--${tagColor(index)}`]"
+        >
+          {{ tech }}
+        </span>
+      </div>
+      <div v-if="project.links?.length" class="project-links">
+        <a
+          v-for="(link, index) in project.links"
+          :key="link.url"
+          :href="link.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          :class="['project-link', index === 0 ? 'project-link--filled' : 'project-link--outlined']"
+        >
+          {{ t(link.textKey) }}
+          <span class="project-link__icon"><IconOpenInNew /></span>
+        </a>
+      </div>
     </div>
   </article>
 </template>
@@ -127,16 +129,16 @@ function revealImage(event: FocusEvent) {
 <style scoped>
 .project-card {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  grid-template-rows: repeat(4, auto);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
   align-content: start;
   align-items: start;
-  column-gap: var(--spacing-2xl);
-  row-gap: var(--spacing-lg);
+  column-gap: 40px;
+  row-gap: 20px;
   min-width: 0;
-  padding: var(--spacing-card);
+  padding: var(--spacing-lg);
   border: 1px solid rgba(255, 255, 255, 0.75);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: rgba(255, 255, 255, 0.52);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   backdrop-filter: blur(16px) saturate(1.4);
@@ -147,7 +149,7 @@ function revealImage(event: FocusEvent) {
 .project-card__title {
   grid-column: 1 / -1;
   grid-row: 1;
-  font: var(--font-headline-md);
+  font: var(--font-headline-sm);
   color: var(--color-on-surface);
   overflow-wrap: anywhere;
 }
@@ -155,7 +157,7 @@ function revealImage(event: FocusEvent) {
 .project-carousel,
 .project-image-placeholder {
   grid-column: 1;
-  grid-row: 2 / span 3;
+  grid-row: 2;
 }
 
 .project-carousel {
@@ -176,7 +178,7 @@ function revealImage(event: FocusEvent) {
   display: block;
   flex: none;
   width: 84%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 40 / 27;
   object-fit: cover;
   border-radius: var(--radius-md);
   scroll-snap-align: start;
@@ -188,7 +190,7 @@ function revealImage(event: FocusEvent) {
   align-items: center;
   justify-content: center;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 40 / 27;
   border-radius: var(--radius-md);
   background: var(--color-surface-container);
   color: var(--color-on-surface-variant);
@@ -200,16 +202,23 @@ function revealImage(event: FocusEvent) {
   height: 48px;
 }
 
-.project-card__description {
+.project-card__body {
   grid-column: 2;
   grid-row: 2;
+  align-self: start;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.project-card__description {
+  max-width: 60ch;
   font: var(--font-body-sm);
   color: var(--color-on-primary-container);
 }
 
 .technologies {
-  grid-column: 2;
-  grid-row: 3;
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-sm);
@@ -240,8 +249,6 @@ function revealImage(event: FocusEvent) {
 }
 
 .project-links {
-  grid-column: 2;
-  grid-row: 4;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -253,7 +260,7 @@ function revealImage(event: FocusEvent) {
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
-  height: 48px;
+  height: 44px;
   padding: 0 24px;
   border-radius: var(--radius-full);
   font: var(--font-label-lg);
@@ -282,12 +289,24 @@ function revealImage(event: FocusEvent) {
     flex-direction: column;
     align-items: stretch;
     gap: var(--spacing-lg);
-    padding: var(--spacing-lg);
-    border-radius: var(--radius-lg);
+    padding: var(--spacing-card-compact);
+  }
+
+  .project-card__title {
+    font: var(--font-headline-md);
+  }
+
+  .project-card__body {
+    gap: var(--spacing-lg);
   }
 
   .project-image {
     width: 86%;
+    aspect-ratio: 16 / 10;
+  }
+
+  .project-image-placeholder {
+    aspect-ratio: 16 / 10;
   }
 
   .project-links {
@@ -298,6 +317,7 @@ function revealImage(event: FocusEvent) {
   .project-link {
     display: flex;
     width: 100%;
+    height: 48px;
   }
 }
 </style>

@@ -47,15 +47,33 @@
  *   navigation), and the menu closing on Escape (focus back to the menu
  *   button; `attachTo` for real focus), on route change, and staying put for
  *   other keys or a closed menu. The keydown listener is removed on unmount.
- * - Source level: the mobile panel is opaque (`background:
- *   var(--color-surface)`) and has no `backdrop-filter` (D10).
+ * - Source level: superseded by MS-24 D3 (see below).
  * - User review round 1: the brand mark tile with `/logo_simple_white.svg`
  *   and no plain `/logo.svg` (R2; template source, because Vite inlines public
- *   assets in tests), the tile CSS (48px/8px, mobile 40px/6px,
+ *   assets in tests), the tile CSS (MS-24: 40px/6px, mobile 32px/4px,
  *   `--radius-md`, `--gradient-brand-mark`) and the `.nav-container` box
  *   model (max width = content width + 2 × page padding, R4). Alignment
  *   itself is a manual browser check.
  * `window.scrollTo` is spied in every test (jsdom does not implement it).
+ *
+ * Testing concept — MS-24 Styling improvements (floating pill header)
+ *
+ * Jira: https://mklschreiber.atlassian.net/browse/MS-24
+ * Architecture: docs/architecture/MS-24-styling-improvements.md (D2, D3).
+ * Test concept: docs/architecture/MS-24-tests.md.
+ *
+ * - Component level: brand link and menu button sit in `.nav-bar`, which
+ *   together with the `nav` sits in `.nav-pill` (the mobile menu opens
+ *   inside the rounded panel).
+ * - Source level: the header itself is transparent (no background, blur or
+ *   border); the desktop bar is 56px high, translucent
+ *   surface with blur and an outline-variant border; user review round 1
+ *   (R1): the bar uses `--radius-lg` (no full pill) and the desktop nav links
+ *   `--radius-md`, hover / active rules set no own radius; brand mark 40px / 32px
+ *   mobile, wordmark 20px/28px, nav links 44px high; mobile: rounded panel
+ *   absolutely 8px/16px inset (radius, overflow hidden), bar row 54px, menu
+ *   inside the panel with a top border, menu links 48px with `--radius-md`.
+ *   The look over the sections is a manual browser check.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
@@ -1149,27 +1167,32 @@ describe('AppNavigation — onepage app bar (MS-20)', () => {
   })
 })
 
-describe('AppNavigation — mobile menu panel CSS (source level, MS-20 D10)', () => {
+describe('AppNavigation — mobile menu panel CSS (source level, MS-24 D3)', () => {
   const mobileStart = styleSource.indexOf('@media (max-width: 768px)')
   const mobileBlock = styleSource.slice(mobileStart, styleSource.indexOf('\n}', mobileStart))
+  const pillRule = /\.nav-pill\s*\{([^}]*)\}/.exec(mobileBlock)?.[1] ?? ''
   const panelRule = /\.navigation\s*\{([^}]*)\}/.exec(mobileBlock)?.[1] ?? ''
 
-  it('draws the open panel on an opaque surface background', () => {
-    expect(panelRule).toMatch(/background:\s*var\(--color-surface\);/)
+  it('positions the rounded panel absolutely 8px below the top and 16px from the sides', () => {
+    expect(pillRule).toMatch(/position:\s*absolute;[\s\S]*top:\s*8px;[\s\S]*left:\s*16px;[\s\S]*right:\s*16px;/)
   })
 
-  it('does not blur the panel', () => {
-    expect(panelRule).not.toMatch(/backdrop-filter/)
+  it('rounds the panel with --radius-lg and clips its content', () => {
+    expect(pillRule).toMatch(/border-radius:\s*var\(--radius-lg\);[\s\S]*overflow:\s*hidden;/)
   })
 
-  it('overlays the page below the bar instead of pushing it', () => {
-    expect(panelRule).toMatch(/position:\s*absolute;[\s\S]*top:\s*100%;/)
+  it('blurs the pill / panel (shared desktop rule)', () => {
+    const desktopPill = /\.nav-pill\s*\{([^}]*)\}/.exec(styleSource.slice(0, mobileStart))?.[1] ?? ''
+
+    expect(desktopPill).toMatch(/backdrop-filter:\s*blur\(16px\) saturate\(1\.4\);/)
   })
 
-  it('separates the panel with outline-variant borders on top and bottom', () => {
-    expect(panelRule).toMatch(
-      /border-top:\s*1px solid var\(--color-outline-variant\);[\s\S]*border-bottom:\s*1px solid var\(--color-outline-variant\);/,
-    )
+  it('keeps the menu inside the panel (not absolutely positioned, no own background)', () => {
+    expect(panelRule).not.toMatch(/position:|background:/)
+  })
+
+  it('separates the menu from the bar row with an outline-variant top border', () => {
+    expect(panelRule).toMatch(/border-top:\s*1px solid var\(--color-outline-variant\);/)
   })
 
   it('shows the panel only while the menu is open', () => {
@@ -1194,16 +1217,16 @@ describe('AppNavigation — brand mark tile and container CSS (source level, MS-
     expect(ruleIn(desktopStyles, '.brand__mark')).toMatch(/background:\s*var\(--gradient-brand-mark\);/)
   })
 
-  it('sizes the brand mark tile 48×48px with 8px padding on desktop', () => {
-    expect(ruleIn(desktopStyles, '.brand__mark')).toMatch(/width:\s*48px;[\s\S]*height:\s*48px;[\s\S]*padding:\s*8px;/)
+  it('sizes the brand mark tile 40×40px with 6px padding on desktop (MS-24 D2)', () => {
+    expect(ruleIn(desktopStyles, '.brand__mark')).toMatch(/width:\s*40px;[\s\S]*height:\s*40px;[\s\S]*padding:\s*6px;/)
   })
 
   it('rounds the brand mark tile with --radius-md', () => {
     expect(ruleIn(desktopStyles, '.brand__mark')).toMatch(/border-radius:\s*var\(--radius-md\);/)
   })
 
-  it('sizes the brand mark tile 40×40px with 6px padding on mobile', () => {
-    expect(ruleIn(mobileBlock, '.brand__mark')).toMatch(/width:\s*40px;[\s\S]*height:\s*40px;[\s\S]*padding:\s*6px;/)
+  it('sizes the brand mark tile 32×32px with 4px padding on mobile (MS-24 D3)', () => {
+    expect(ruleIn(mobileBlock, '.brand__mark')).toMatch(/width:\s*32px;[\s\S]*height:\s*32px;[\s\S]*padding:\s*4px;/)
   })
 
   it('fits the logo image into the tile', () => {
@@ -1218,11 +1241,118 @@ describe('AppNavigation — brand mark tile and container CSS (source level, MS-
     )
   })
 
-  it('pads the bar row with the page padding token (R4)', () => {
-    expect(ruleIn(desktopStyles, '.nav-container')).toMatch(/padding:\s*0 var\(--page-padding-inline\);/)
+  it('pads the container with 12px and the page padding token (R4, MS-24 D2)', () => {
+    expect(ruleIn(desktopStyles, '.nav-container')).toMatch(/padding:\s*12px var\(--page-padding-inline\);/)
   })
 
-  it('keeps the token on the left and 16px on the right on mobile (R4)', () => {
-    expect(ruleIn(mobileBlock, '.nav-container')).toMatch(/padding:\s*0 16px 0 var\(--page-padding-inline\);/)
+  it('drops the container padding on mobile (MS-24 D3)', () => {
+    expect(ruleIn(mobileBlock, '.nav-container')).toMatch(/padding:\s*0;/)
+  })
+})
+
+describe('AppNavigation — floating pill markup (MS-24 D2, D3)', () => {
+  it('places the brand link and the menu button in the bar row', async () => {
+    const wrapper = await mountNavigation()
+
+    expect([wrapper.find('.nav-bar > a.brand').exists(), wrapper.find('.nav-bar > .menu-button').exists()]).toEqual([
+      true,
+      true,
+    ])
+  })
+
+  it('places the navigation inside the pill, after the bar row', async () => {
+    const wrapper = await mountNavigation()
+
+    expect(Array.from(wrapper.get('.nav-pill').element.children).map((child) => child.className)).toEqual([
+      'nav-bar',
+      'navigation',
+    ])
+  })
+})
+
+describe('AppNavigation — floating pill CSS (source level, MS-24 D2)', () => {
+  const mobileStart = styleSource.indexOf('@media (max-width: 768px)')
+  const desktopStyles = styleSource.slice(0, mobileStart)
+  const mobileBlock = styleSource.slice(mobileStart, styleSource.indexOf('\n}', mobileStart))
+
+  function ruleIn(source: string, selector: string): string {
+    return new RegExp(`${selector.replace(/[.]/g, '\\.')}\\s*\\{([^}]*)\\}`).exec(source)?.[1] ?? ''
+  }
+
+  it('keeps the header itself transparent (no background, blur or border)', () => {
+    expect(ruleIn(desktopStyles, '.nav-header')).not.toMatch(/background|backdrop-filter|border/)
+  })
+
+  it('keeps the header sticky at the top with the header height', () => {
+    expect(ruleIn(desktopStyles, '.nav-header')).toMatch(
+      /position:\s*sticky;[\s\S]*top:\s*0;[\s\S]*height:\s*var\(--nav-height\);/,
+    )
+  })
+
+  it('sizes the pill 56px high with 0 8px 0 12px padding', () => {
+    expect(ruleIn(desktopStyles, '.nav-pill')).toMatch(/height:\s*56px;[\s\S]*padding:\s*0 8px 0 12px;/)
+  })
+
+  it('rounds the bar with --radius-lg like the mobile panel (MS-24 R1)', () => {
+    expect(ruleIn(desktopStyles, '.nav-pill')).toMatch(/border-radius:\s*var\(--radius-lg\);/)
+  })
+
+  it('paints the pill with a 70% translucent surface', () => {
+    expect(ruleIn(desktopStyles, '.nav-pill')).toMatch(
+      /background:\s*color-mix\(in srgb, var\(--color-surface\) 70%, transparent\);/,
+    )
+  })
+
+  it('outlines the pill with outline-variant', () => {
+    expect(ruleIn(desktopStyles, '.nav-pill')).toMatch(/border:\s*1px solid var\(--color-outline-variant\);/)
+  })
+
+  it('sets the wordmark to 20px/28px', () => {
+    expect(ruleIn(desktopStyles, '.brand__name')).toMatch(/font-size:\s*20px;[\s\S]*line-height:\s*28px;/)
+  })
+
+  it('sizes the desktop nav links 44px high', () => {
+    expect(ruleIn(desktopStyles, '.nav-link')).toMatch(/height:\s*44px;/)
+  })
+
+  it('rounds the desktop nav links with --radius-md instead of --radius-full (MS-24 R1)', () => {
+    expect(ruleIn(desktopStyles, '.nav-link')).toMatch(/border-radius:\s*var\(--radius-md\);/)
+    expect(ruleIn(desktopStyles, '.nav-link')).not.toMatch(/--radius-full/)
+  })
+
+  it('does not use the full pill radius for the desktop bar any more (MS-24 R1)', () => {
+    expect(ruleIn(desktopStyles, '.nav-pill')).not.toMatch(/--radius-full/)
+  })
+
+  it('lets the hover background follow the link radius (no own radius, MS-24 R1)', () => {
+    const rule = ruleIn(desktopStyles, '.nav-link:hover')
+
+    // The rule paints the background (so it exists) but sets no radius of its own.
+    expect([/background:\s*var\(--color-primary-container\);/.test(rule), /border-radius/.test(rule)]).toEqual([
+      true,
+      false,
+    ])
+  })
+
+  it('lets the active background follow the link radius (no own radius, MS-24 R1)', () => {
+    const rule = ruleIn(desktopStyles, '.nav-link.is-active')
+
+    // The rule paints the background (so it exists) but sets no radius of its own.
+    expect([/background:\s*var\(--color-primary-container\);/.test(rule), /border-radius/.test(rule)]).toEqual([
+      true,
+      false,
+    ])
+  })
+
+  it('sizes the mobile bar row 54px high with 0 4px 0 16px padding', () => {
+    expect(ruleIn(mobileBlock, '.nav-bar')).toMatch(/height:\s*54px;[\s\S]*padding:\s*0 4px 0 16px;/)
+  })
+
+  it('sizes the mobile menu links 48px high with --radius-md', () => {
+    expect(ruleIn(mobileBlock, '.nav-link')).toMatch(/height:\s*48px;[\s\S]*border-radius:\s*var\(--radius-md\);/)
+  })
+
+  it('pads the mobile menu with 8px', () => {
+    expect(ruleIn(mobileBlock, '.navigation')).toMatch(/padding:\s*8px;/)
   })
 })

@@ -163,18 +163,18 @@ const handleSubmit = async () => {
 
 .form-field {
   width: 100%;
-  height: 56px;
-  padding: 0 16px;
+  height: 48px;
+  padding: 0 12px;
   border: 1px solid var(--color-outline);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-on-surface);
-  font: var(--font-body-sm);
+  font: var(--font-field);
 }
 
 .form-field--textarea {
-  height: 176px;
-  padding: 14px 16px;
+  height: 144px;
+  padding: 10px 12px;
   resize: vertical;
 }
 
@@ -193,7 +193,7 @@ const handleSubmit = async () => {
   border-radius: var(--radius-full);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font: var(--font-label-lg);
+  font: var(--font-button);
   box-shadow: var(--shadow-card);
   cursor: pointer;
   transition: box-shadow var(--transition-base);
@@ -218,7 +218,7 @@ const handleSubmit = async () => {
 
 @media (max-width: 768px) {
   .contact-form {
-    padding: var(--spacing-lg);
+    padding: var(--spacing-card-compact);
   }
 
   .form-row {

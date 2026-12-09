@@ -41,6 +41,8 @@ export interface MessageSchema {
     screenshotAhgKompassTabletAlt: string
     screenshotAhgKompassMacbookAlt: string
     galleryLabel: string
+    showAll: string
+    showLess: string
   }
   contact: {
     title: string
@@ -74,6 +76,8 @@ export interface MessageSchema {
     }
     timeline: {
       title: string
+      showMore: string
+      showLess: string
       entries: {
         mercedesBenz: { date: string; company: string; role: string }
         daimlerTssSenior: { date: string; company: string; role: string }

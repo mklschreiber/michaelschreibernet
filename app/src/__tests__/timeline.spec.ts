@@ -1,16 +1,18 @@
 /**
- * Testing concept — timeline data module; MS-20 adds AC-6 (only the newest
- * 3 CV entries are shown).
+ * Testing concept — timeline data module.
  *
- * MS-20 (docs/architecture/MS-20-redesign-onepager.md, D14; test concept
- * docs/architecture/MS-20-tests.md): data level — the full CV stays as data,
- * `LATEST_TIMELINE_ENTRY_COUNT` is 3 and `latestTimelineEntries` is the first
- * three entries of the newest-first list (Mercedes-Benz, Daimler TSS Senior,
- * Daimler TSS Consultant). i18n level — the Daimler TSS Senior date uses an
- * en dash in both locales.
+ * MS-24 (docs/architecture/MS-24-styling-improvements.md, D9a) supersedes
+ * MS-20 AC-6 / D14: the onepage shows the full CV, so the
+ * `latestTimelineEntries` selector is gone. Data level — the full CV stays
+ * in newest-first order, including the older entries (re-added check from
+ * MS-20), and the data module no longer exports the removed selector.
+ * i18n level — every entry now visible on the onepage has non-empty de and
+ * en `date` / `company` / `role` messages; the Daimler TSS Senior date uses
+ * an en dash in both locales.
  */
 import { describe, it, expect } from 'vitest'
-import { LATEST_TIMELINE_ENTRY_COUNT, latestTimelineEntries, timelineEntries } from '@/data/timeline'
+import * as timelineModule from '@/data/timeline'
+import { timelineEntries } from '@/data/timeline'
 import type { TimelineEntry } from '@/data/timeline'
 import de from '@/i18n/locales/de'
 import en from '@/i18n/locales/en'
@@ -47,25 +49,18 @@ describe('timeline data', () => {
   })
 })
 
-describe('latest timeline entries (MS-20, AC-6)', () => {
-  it('limits the onepage to 3 entries', () => {
-    expect(LATEST_TIMELINE_ENTRY_COUNT).toBe(3)
-  })
-
-  it('contains exactly LATEST_TIMELINE_ENTRY_COUNT entries', () => {
-    expect(latestTimelineEntries).toHaveLength(LATEST_TIMELINE_ENTRY_COUNT)
-  })
-
-  it('contains the three newest entries, newest first', () => {
-    expect(latestTimelineEntries.map((entry) => entry.id)).toEqual([
+describe('full CV on the onepage (MS-24 U2, D9a)', () => {
+  it('keeps the entries in newest-first order', () => {
+    expect(timelineEntries.map((entry) => entry.id)).toEqual([
       'mercedesBenz',
       'daimlerTssSenior',
       'daimlerTssConsultant',
+      'uniUlm',
+      'daimlerWerkstudent',
+      'hsUlm',
+      'toUlm',
+      'asys',
     ])
-  })
-
-  it('takes the entries from the head of the full CV', () => {
-    expect(latestTimelineEntries).toEqual(timelineEntries.slice(0, 3))
   })
 
   it('keeps the older entries in the full CV data', () => {
@@ -76,6 +71,33 @@ describe('latest timeline entries (MS-20, AC-6)', () => {
       'toUlm',
       'asys',
     ])
+  })
+
+  it('no longer exports latestTimelineEntries', () => {
+    expect(timelineModule).not.toHaveProperty('latestTimelineEntries')
+  })
+
+  it('no longer exports LATEST_TIMELINE_ENTRY_COUNT', () => {
+    expect(timelineModule).not.toHaveProperty('LATEST_TIMELINE_ENTRY_COUNT')
+  })
+})
+
+type EntryMessages = Record<string, { date: string; company: string; role: string }>
+
+describe.each([
+  ['de', de.about.timeline.entries as EntryMessages],
+  ['en', en.about.timeline.entries as EntryMessages],
+])('timeline messages of every entry (%s, MS-24 D9a)', (_locale, messages) => {
+  it.each(timelineEntries.map((entry) => [entry.id]))('has a non-empty date for %s', (id) => {
+    expect(messages[id]?.date.trim()).toBeTruthy()
+  })
+
+  it.each(timelineEntries.map((entry) => [entry.id]))('has a non-empty company for %s', (id) => {
+    expect(messages[id]?.company.trim()).toBeTruthy()
+  })
+
+  it.each(timelineEntries.map((entry) => [entry.id]))('has a non-empty role for %s', (id) => {
+    expect(messages[id]?.role.trim()).toBeTruthy()
   })
 })
 

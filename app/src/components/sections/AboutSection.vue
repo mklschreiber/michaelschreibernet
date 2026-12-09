@@ -1,15 +1,16 @@
 <script setup lang="ts">
-import type { Component, ComponentPublicInstance } from 'vue'
+import type { Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TimelineEntry from '@/components/TimelineEntry.vue'
+import PeekCollapse from '@/components/PeekCollapse.vue'
 import IconEmail from '@/components/icons/IconEmail.vue'
 import IconPhone from '@/components/icons/IconPhone.vue'
 import IconGithub from '@/components/icons/IconGithub.vue'
 import IconLinkedin from '@/components/icons/IconLinkedin.vue'
 import IconFacebook from '@/components/icons/IconFacebook.vue'
 import IconInstagram from '@/components/icons/IconInstagram.vue'
-import { latestTimelineEntries } from '@/data/timeline'
-import { useTimelineAnimation } from '@/composables/useTimelineAnimation'
+import { timelineEntries } from '@/data/timeline'
+import { splitForPeek } from '@/utils/peekSplit'
 
 interface ContactChip {
   id: string
@@ -22,7 +23,6 @@ interface ContactChip {
 }
 
 const { t } = useI18n()
-const { entryRefs, visibilityMap } = useTimelineAnimation()
 
 const contactChips: ContactChip[] = [
   {
@@ -73,19 +73,13 @@ const contactChips: ContactChip[] = [
   },
 ]
 
-const timelineWithSides = latestTimelineEntries.map((entry, index) => ({
+const timelineWithSides = timelineEntries.map((entry, index) => ({
   ...entry,
+  index,
   side: (index % 2 === 0 ? 'left' : 'right') as 'left' | 'right',
 }))
 
-function setEntryRef(index: number) {
-  return (el: Element | ComponentPublicInstance | null) => {
-    if (el) {
-      const domEl = (el as ComponentPublicInstance)?.$el ?? (el as HTMLElement)
-      entryRefs.value[index] = domEl
-    }
-  }
-}
+const { visible: visibleTimeline, hidden: hiddenTimeline } = splitForPeek(timelineWithSides)
 </script>
 
 <template>
@@ -125,16 +119,39 @@ function setEntryRef(index: number) {
       <div class="timeline">
         <ol class="timeline__list" :aria-label="t('about.timeline.title')">
           <TimelineEntry
-            v-for="(item, index) in timelineWithSides"
+            v-for="item in visibleTimeline"
             :key="item.id"
-            :ref="setEntryRef(index)"
             :entry="item"
             :side="item.side"
-            :is-visible="visibilityMap[item.id] === true"
-            :style="{ '--delay': `${index * 0.15}s` }"
+            :first="item.index === 0"
           />
         </ol>
-        <div class="timeline__fade" aria-hidden="true">
+        <PeekCollapse
+          v-if="hiddenTimeline.length"
+          class="timeline__more"
+          region-id="timeline-more"
+          variant="tonal"
+          :expand-label="t('about.timeline.showMore')"
+          :collapse-label="t('about.timeline.showLess')"
+        >
+          <ol
+            class="timeline__list"
+            :start="visibleTimeline.length + 1"
+            :aria-label="t('about.timeline.title')"
+          >
+            <TimelineEntry
+              v-for="item in hiddenTimeline"
+              :key="item.id"
+              :entry="item"
+              :side="item.side"
+              :first="item.index === 0"
+            />
+          </ol>
+          <div class="timeline__fade" aria-hidden="true">
+            <span class="timeline__fade-line"></span>
+          </div>
+        </PeekCollapse>
+        <div v-else class="timeline__fade" aria-hidden="true">
           <span class="timeline__fade-line"></span>
         </div>
       </div>
@@ -221,6 +238,12 @@ function setEntryRef(index: number) {
   padding: 0;
 }
 
+.timeline__more {
+  --peek-collapsed-height: 130px;
+  --peek-toggle-offset: -10px;
+  --peek-toggle-offset-expanded: -10px;
+}
+
 .timeline__fade {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
@@ -241,7 +264,7 @@ function setEntryRef(index: number) {
     flex-direction: column;
     gap: var(--spacing-lg);
     text-align: center;
-    padding: var(--spacing-lg);
+    padding: var(--spacing-card-compact);
   }
 
   .profile-card__portrait {
@@ -265,6 +288,10 @@ function setEntryRef(index: number) {
   .timeline__fade-line {
     grid-column: 1;
     height: 96px;
+  }
+
+  .timeline__more {
+    --peek-collapsed-height: 110px;
   }
 }
 </style>

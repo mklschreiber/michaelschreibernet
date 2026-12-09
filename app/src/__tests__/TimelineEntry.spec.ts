@@ -2,17 +2,24 @@
  * Testing concept — TimelineEntry; MS-20 (docs/architecture/MS-20-tests.md,
  * D13) adds: the entry is an `li` grid row, the employer is an `h3`, and the
  * axis is `aria-hidden`.
- * User review round 1 (R3), source level (`TimelineEntry.vue?raw`, jsdom
- * applies no scoped CSS): the entry and its axis lines are static, only the
- * dot and the card fly in (opacity 0 → 1, translateY(30px) → 0, 0.6s
- * ease-out after `var(--delay, 0s)`), and under reduced motion dot and card
- * are visible without a transition. The animation itself is a manual check.
+ * The MS-20 R3 fly-in of dot and card was removed by MS-24 user review
+ * round 4 (RR4-1): there is no `isVisible` prop anymore and the entry is
+ * static (source level, `TimelineEntry.vue?raw`): no `timeline-entry--visible`
+ * selector, no `var(--delay`, and no `opacity: 0` / `translateY` on dot or
+ * card; the rendered entry never carries the visible class.
  * User review round 3 (R6): the axis holds only the dot (no line spans); the
  * line is the continuous `.timeline-entry__axis::before` (top 0 / bottom 0,
  * 2px, `primary-container`, static), so a hidden or flying dot leaves no gap.
  * Source level: the dot is positioned above the line (`position: relative`,
  * `z-index: 1`) at `margin-top: 28px` (first entry 60px). The seamless line
  * while scrolling is a manual check.
+ * MS-24 (D9, docs/architecture/MS-24-tests.md): the timeline is split into
+ * two lists, so `:first-child` no longer identifies the first CV entry; the
+ * new `first` prop (default false) sets `timeline-entry--first`, which the
+ * 60px dot offset and the top cell padding key on. No `:first-child` rule
+ * remains.
+ * User review round 2 (RR2-2), source level: the timeline card padding is
+ * `--spacing-card-compact` (20px) on desktop and mobile (no mobile override).
  */
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -31,7 +38,7 @@ const mockEntry: TimelineEntryType = {
 function createWrapper(props: {
   entry: TimelineEntryType
   side: 'left' | 'right'
-  isVisible: boolean
+  first?: boolean
 }) {
   const i18n = createI18n({
     legacy: false,
@@ -56,123 +63,110 @@ function createWrapper(props: {
 
 describe('TimelineEntry', () => {
   it('applies left class when side is left', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
     expect(wrapper.classes()).toContain('timeline-entry--left')
   })
 
   it('applies right class when side is right', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'right', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'right' })
     expect(wrapper.classes()).toContain('timeline-entry--right')
   })
 
-  it('applies visible class when isVisible is true', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: true })
-    expect(wrapper.classes()).toContain('timeline-entry--visible')
-  })
-
-  it('does not apply visible class when isVisible is false', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: false })
-    expect(wrapper.classes()).not.toContain('timeline-entry--visible')
-  })
-
   it('renders dot element', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
     expect(wrapper.find('.timeline-entry__dot').exists()).toBe(true)
   })
 
   it('renders only the dot inside the axis (MS-20 R6)', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
     expect(wrapper.findAll('.timeline-entry__axis > *').map((child) => child.classes())).toEqual([
       ['timeline-entry__dot'],
     ])
   })
 
   it('renders no axis line segment elements (MS-20 R6)', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
     expect(wrapper.find('.timeline-entry__line').exists()).toBe(false)
   })
 
   it('renders date, company and role', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: true })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
     expect(wrapper.find('.timeline-entry__date').text()).toBe('April 2022')
     expect(wrapper.find('.timeline-entry__company').text()).toBe('Mercedes-Benz Tech Innovation')
     expect(wrapper.find('.timeline-entry__role').text()).toBe('Senior Software Engineer')
   })
 
   it('sets data-entry-id attribute', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
     expect(wrapper.attributes('data-entry-id')).toBe('mercedesBenz')
   })
 })
 
 describe('TimelineEntry — MS-20 semantics', () => {
   it('renders the entry as a list item', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
     expect(wrapper.element.tagName).toBe('LI')
   })
 
   it('renders the employer as h3', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'right', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'right' })
     expect(wrapper.get('h3').text()).toBe('Mercedes-Benz Tech Innovation')
   })
 
   it('hides the axis from assistive technology', () => {
-    const wrapper = createWrapper({ entry: mockEntry, side: 'left', isVisible: false })
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
     expect(wrapper.get('.timeline-entry__axis').attributes('aria-hidden')).toBe('true')
   })
 })
 
-describe('TimelineEntry — fly-in CSS (source level, MS-20 R3)', () => {
+describe('TimelineEntry — static entry (source level, MS-24 RR4-1)', () => {
   const styleSource = timelineEntrySource.slice(timelineEntrySource.indexOf('<style'))
-  const reducedMotionStart = styleSource.indexOf('@media (prefers-reduced-motion: reduce)')
-  const reducedMotionBlock = styleSource.slice(reducedMotionStart, styleSource.indexOf('\n}', reducedMotionStart))
 
-  /** Bodies of all rules whose full selector list equals `selectors` (outside @media blocks too). */
-  function rulesWithSelector(selectors: string): string {
-    return Array.from(styleSource.matchAll(/([^{}]+)\{([^{}]*)\}/g))
-      .filter((match) => match[1]!.replace(/\s+/g, ' ').trim() === selectors)
-      .map((match) => match[2]!)
-      .join('\n')
-  }
-
-  /** Bodies of all rules whose selector list mentions `.timeline-entry` alone or the visible modifier alone. */
+  /** Bodies of all rules whose selector list mentions `.timeline-entry` alone. */
   const entryRules = Array.from(styleSource.matchAll(/([^{}]+)\{([^{}]*)\}/g))
     .filter((match) =>
       match[1]!
         .split(',')
         .map((part) => part.trim())
-        .some((part) => part === '.timeline-entry' || part === '.timeline-entry--visible'),
+        .some((part) => part === '.timeline-entry'),
     )
     .map((match) => match[2]!)
     .join('\n')
-
 
   it('does not animate the entry itself', () => {
     expect(entryRules).not.toMatch(/opacity|transform|transition/)
   })
 
-  it('starts dot and card hidden and 30px lower', () => {
-    expect(rulesWithSelector('.timeline-entry__dot, .timeline-entry__card')).toMatch(
-      /opacity:\s*0;[\s\S]*transform:\s*translateY\(30px\);/,
-    )
+  /** Bodies of all rules whose selector list mentions the dot or the card. */
+  const dotAndCardRules = Array.from(styleSource.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    .filter((match) => /\.timeline-entry__(dot|card)\b/.test(match[1]!))
+    .map((match) => match[2]!)
+    .join('\n')
+
+  it('has no timeline-entry--visible selector', () => {
+    expect(styleSource).not.toMatch(/timeline-entry--visible/)
   })
 
-  it('moves dot and card in over 0.6s after the stagger delay', () => {
-    expect(rulesWithSelector('.timeline-entry__dot, .timeline-entry__card')).toMatch(
-      /transition:\s*opacity 0\.6s ease-out var\(--delay, 0s\),\s*transform 0\.6s ease-out var\(--delay, 0s\);/,
-    )
+  it('has no var(--delay reference', () => {
+    expect(timelineEntrySource).not.toMatch(/var\(--delay/)
   })
 
-  it('shows dot and card in place once the entry is visible', () => {
+  it('does not hide dot or card with opacity: 0', () => {
+    expect(dotAndCardRules).not.toMatch(/opacity:\s*0\b/)
+  })
+
+  it('does not offset dot or card with translateY', () => {
+    expect(dotAndCardRules).not.toMatch(/translateY/)
+  })
+
+  it('finds the dot and card rules it checks', () => {
+    expect(dotAndCardRules).toMatch(/padding:\s*var\(--spacing-card-compact\);/)
+  })
+
+  it('renders the entry without the visible class', () => {
     expect(
-      rulesWithSelector('.timeline-entry--visible .timeline-entry__dot, .timeline-entry--visible .timeline-entry__card'),
-    ).toMatch(/opacity:\s*1;[\s\S]*transform:\s*translateY\(0\);/)
-  })
-
-  it('shows dot and card at once under prefers-reduced-motion', () => {
-    expect(reducedMotionBlock).toMatch(
-      /\.timeline-entry__dot,\s*\.timeline-entry__card\s*\{\s*opacity:\s*1;\s*transform:\s*none;\s*transition:\s*none;\s*\}/,
-    )
+      createWrapper({ entry: mockEntry, side: 'left' }).classes(),
+    ).not.toContain('timeline-entry--visible')
   })
 })
 
@@ -235,6 +229,45 @@ describe('TimelineEntry — continuous axis line (source level, MS-20 R6)', () =
   })
 
   it('places the first entry dot 60px below the entry top', () => {
-    expect(rulesWithSelector('.timeline-entry:first-child .timeline-entry__dot')).toMatch(/margin-top:\s*60px;/)
+    expect(rulesWithSelector('.timeline-entry--first .timeline-entry__dot')).toMatch(/margin-top:\s*60px;/)
+  })
+})
+
+describe('TimelineEntry — first prop (MS-24 D9)', () => {
+  it('does not mark the entry as first by default', () => {
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left' })
+    expect(wrapper.classes()).not.toContain('timeline-entry--first')
+  })
+
+  it('adds timeline-entry--first when first is true', () => {
+    const wrapper = createWrapper({ entry: mockEntry, side: 'left', first: true })
+    expect(wrapper.classes()).toContain('timeline-entry--first')
+  })
+
+  it('pads the first cell from the top via the class, not :first-child', () => {
+    const styleSource = timelineEntrySource.slice(timelineEntrySource.indexOf('<style'))
+    expect(styleSource).toMatch(/\.timeline-entry--first \.timeline-entry__cell\s*\{[^}]*padding-top:\s*var\(--spacing-xl\);/)
+  })
+
+  it('has no :first-child rules left', () => {
+    expect(timelineEntrySource).not.toMatch(/:first-child/)
+  })
+})
+
+describe('TimelineEntry card padding (source level, MS-24 RR2-2)', () => {
+  const styleSource = timelineEntrySource.slice(timelineEntrySource.indexOf('<style'))
+  const mobileStyles = styleSource.slice(styleSource.indexOf('@media (max-width: 768px)'))
+  /** Bodies of the rules whose selector is exactly `.timeline-entry__card` (not the fly-in list). */
+  const cardRules = Array.from(styleSource.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    .filter((match) => match[1]!.trim() === '.timeline-entry__card')
+    .map((match) => match[2]!)
+    .join('\n')
+
+  it('pads the timeline card with --spacing-card-compact', () => {
+    expect(cardRules).toMatch(/padding:\s*var\(--spacing-card-compact\);/)
+  })
+
+  it('does not override the card padding on mobile', () => {
+    expect(mobileStyles).not.toMatch(/\.timeline-entry__card/)
   })
 })

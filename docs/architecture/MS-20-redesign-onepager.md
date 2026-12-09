@@ -7,6 +7,8 @@ timestamp: 2026-10-23T20:00:00+02:00
 status: approved
 ---
 
+> **Note (MS-24):** AC-6 / D14 (only the 3 newest CV entries, `latestTimelineEntries`) are superseded: the timeline shows the full CV behind a peek/expand toggle, D10's opaque mobile menu panel is replaced by a blurred rounded panel, and R3's card/dot fly-in (`useTimelineAnimation`) is removed (MS-24 RR4-1); see [MS-24](MS-24-styling-improvements.md).
+
 > **Note (MS-22):** D1's hash history is replaced by `createWebHistory` with trailing-slash section paths (`/projects/` …) and per-route HTML files; see [MS-22](MS-22-canonical-host-and-history-routing.md). The section-route design itself stays valid.
 
 ## Story

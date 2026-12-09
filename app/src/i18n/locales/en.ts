@@ -48,6 +48,8 @@ const en: MessageSchema = {
       'AHG Kompass chat screen on a tablet, held by a woman in an armchair in front of a fireplace',
     screenshotAhgKompassMacbookAlt: 'AHG Kompass chat screen in the browser on a MacBook on a wooden desk',
     galleryLabel: 'Image gallery: {title}',
+    showAll: 'Show all projects',
+    showLess: 'Show less',
   },
   contact: {
     title: 'Contact',
@@ -81,6 +83,8 @@ const en: MessageSchema = {
     },
     timeline: {
       title: 'Professional Experience',
+      showMore: 'Show more',
+      showLess: 'Show less',
       entries: {
         mercedesBenz: {
           date: 'April 2022 – present',

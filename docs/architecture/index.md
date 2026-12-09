@@ -237,6 +237,35 @@ material.
   opening in a new tab), and the order/count updates
   of the MS-1, MS-14 and MS-20 project tests.
 
+- [Styling Improvements](MS-24-styling-improvements.md) — applies the MS-24
+  design update: a transparent sticky header with a floating pill app bar
+  (mobile: rounded panel with the menu inside, replacing the opaque MS-20
+  panel), the hero under the bar, `scroll-margin-top: 0`, a one-step smaller
+  type scale set once in `variables.css`, section padding 112/96px and 16px
+  mobile page padding. A reusable `PeekCollapse` component and a
+  `splitForPeek` helper show the first two projects / CV entries fully and
+  fade the rest (no button for ≤ 2 entries), with `aria-expanded`,
+  `aria-controls`, `inert` on the collapsed part and localized labels. Header
+  sizes follow the design and the content width stays 1180px (user
+  decisions). The timeline shows the full CV (8 entries; 2 full, 3rd peeking)
+  and the expanded height is measured with a `ResizeObserver` instead of the
+  design's 1400px cap. *(supersedes MS-20 D10's opaque mobile panel and MS-20
+  AC-6's 3-entry timeline)* User review round 1: rounded-rectangle
+  header bar (16px) and nav links (12px) instead of full pills, and a 32px
+  gap above the expanded projects' "Weniger anzeigen" button. User review round 2: content
+  width 1120px (supersedes the 1180px decision), smaller card paddings and
+  form fields, and a 1:1 desktop project card with 40:27 images. Round 3: all
+  cards use the header bar's 16px `--radius-lg` (`--radius-xl` removed). Round 4: the CV
+  timeline fly-in animation and `useTimelineAnimation` are removed.
+- [Tests for Styling Improvements](MS-24-tests.md) — records the unit tests
+  for `splitForPeek`, the `PeekCollapse` component tests (toggle state,
+  `aria-expanded` / `aria-controls`, `inert`, labels and icons, measured
+  height with a stubbed `ResizeObserver`, settled state, collapse scroll),
+  the 2-visible + peek split of projects and the full 8-entry timeline
+  (no toggle for ≤ 2 entries), the re-added full-CV data check, and
+  source-level checks for the pill header, hero, type scale and spacing,
+  plus the manual browser checks.
+
 ## Reviews
 
 <!-- New entries will be added here by the Reviewer Agent -->
@@ -356,6 +385,14 @@ material.
   (first entry id 4, texts with no person named, chips, images) still hold.
   Unit tests (1434/1434), lint and build pass. The round 1 row-gap note no
   longer applies.
+* [Review for Styling Improvements](MS-24-review.md) -
+  Round 5: positive. RR4-1 verified: the CV timeline fly-in
+  (`useTimelineAnimation`, `--delay`, `isVisible`, `timeline-entry--visible`)
+  is fully removed, the timeline renders statically and only PeekCollapse
+  animates; logo, hero and brand animations are unaffected. Rounds 1–4
+  (pill header, peek lists, type scale, 1120px width, card paddings,
+  project card grid, 16px card radius) still hold. Unit tests (1684/1684),
+  lint and build pass.
 
 When a feature requires a durable architecture decision, add a concise
 Markdown concept document here, list it in this section, and record the

@@ -399,6 +399,10 @@ import AppNavigation from '@/components/AppNavigation.vue'
 </template>
 
 <style scoped>
+.legal-page {
+  padding-block: var(--spacing-3xl);
+}
+
 .legal-page__title {
   margin-bottom: var(--spacing-xl);
 }
@@ -457,6 +461,10 @@ import AppNavigation from '@/components/AppNavigation.vue'
 }
 
 @media (max-width: 768px) {
+  .legal-page {
+    padding-block: 48px;
+  }
+
   .legal-card {
     padding: var(--spacing-lg);
   }

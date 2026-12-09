@@ -25,6 +25,24 @@
  * arrow buttons or position status remain; placeholder without images;
  * positional tag colours lilac → sand → rose → lilac; first link filled,
  * the following ones outlined, each with the open-in-new icon.
+ *
+ * Testing concept — MS-24 user review round 2 (ProjectCard, RR2-2, RR2-4)
+ *
+ * Jira: https://mklschreiber.atlassian.net/browse/MS-24
+ * Architecture: docs/architecture/MS-24-styling-improvements.md (User Review Round 2).
+ * Test concept: docs/architecture/MS-24-tests.md.
+ * Component level: description, chips and links are the children of the new
+ * `.project-card__body` (in that order); the carousel / placeholder stays
+ * outside it; the shared `sizes` is the round-2 string (1120px content).
+ * Source level: desktop 1:1 grid (two `minmax(0, 1fr)` columns, two auto
+ * rows, column-gap 40px, row-gap 20px, padding `--spacing-lg`), title over
+ * both columns with `--font-headline-sm`, media in column 1 / row 2, body in
+ * column 2 / row 2 as a 16px flex column, description `max-width: 60ch`,
+ * images and placeholder `aspect-ratio: 40 / 27`, links 44px high. Mobile:
+ * padding `--spacing-card-compact`, title `--font-headline-md`, body gap
+ * 24px, `16 / 10` media, links 48px high. Image cropping is a manual check.
+ * User review round 3 (RR3-1), source level: `.project-card` uses
+ * `--radius-lg` (16px, the header bar radius) with no mobile radius override.
  */
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
@@ -237,7 +255,7 @@ const galleryProject: Project = {
 }
 
 const IMAGE_SIZES =
-  '(max-width: 768px) calc((100vw - 98px) * 0.86), (max-width: 1244px) calc((100vw - 186px) * 0.35), 371px'
+  '(max-width: 768px) calc((100vw - 74px) * 0.86), (max-width: 1184px) calc((100vw - 154px) * 0.42), 433px'
 
 function mountGallery(project: Project = galleryProject, locale: 'de' | 'en' = 'de') {
   const i18n = createI18n<[MessageSchema], 'de' | 'en'>({
@@ -460,5 +478,168 @@ describe('ProjectCard tags and links (MS-20, D12)', () => {
 
   it('renders the open-in-new icon in every link', () => {
     expect(mountGallery().findAllComponents(IconOpenInNew)).toHaveLength(3)
+  })
+})
+
+describe('ProjectCard body wrapper (MS-24 RR2-4)', () => {
+  it('puts description, chips and links into .project-card__body in that order', () => {
+    const body = createLinkWrapper(twoLinkProject).get('.project-card__body')
+
+    expect(Array.from(body.element.children).map((child) => child.className)).toEqual([
+      'project-card__description',
+      'technologies',
+      'project-links',
+    ])
+  })
+
+  it('keeps the carousel outside the body', () => {
+    expect(mountGallery().find('.project-card__body .project-carousel').exists()).toBe(false)
+  })
+
+  it('places the body after the carousel', () => {
+    const children = Array.from((mountGallery().element as HTMLElement).children).map((child) => child.className)
+
+    expect(children.indexOf('project-card__body')).toBeGreaterThan(children.indexOf('project-carousel'))
+  })
+
+  it('keeps the placeholder outside the body', () => {
+    expect(createWrapper(mockProject).find('.project-card__body .project-image-placeholder').exists()).toBe(false)
+  })
+
+  it('renders no links wrapper in the body without links', () => {
+    const body = createWrapper({ ...mockProject, links: [] }).get('.project-card__body')
+
+    expect(Array.from(body.element.children).map((child) => child.className)).toEqual([
+      'project-card__description',
+      'technologies',
+    ])
+  })
+})
+
+describe('ProjectCard round-2 CSS (source level, MS-24 RR2-2, RR2-4)', () => {
+  const styleSource = projectCardSource.slice(projectCardSource.indexOf('<style'))
+  const mobileStart = styleSource.indexOf('@media (max-width: 768px)')
+  const desktopStyles = styleSource.slice(0, mobileStart)
+  const mobileStyles = styleSource.slice(mobileStart)
+
+  it('lays the desktop card out as a 1:1 grid', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card')).toMatch(
+      /grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1fr\);/,
+    )
+  })
+
+  it('uses two auto rows (title, then media and body)', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card')).toMatch(/grid-template-rows:\s*auto auto;/)
+  })
+
+  it('separates the columns by 40px', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card')).toMatch(/column-gap:\s*40px;/)
+  })
+
+  it('separates the rows by 20px', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card')).toMatch(/row-gap:\s*20px;/)
+  })
+
+  it('pads the desktop card with --spacing-lg (24px)', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card')).toMatch(/padding:\s*var\(--spacing-lg\);/)
+  })
+
+  it('spans the title over both columns in row 1', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card__title')).toMatch(
+      /grid-column:\s*1 \/ -1;[\s\S]*grid-row:\s*1;/,
+    )
+  })
+
+  it('sets the desktop title with --font-headline-sm', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card__title')).toMatch(/font:\s*var\(--font-headline-sm\);/)
+  })
+
+  it('places carousel and placeholder in column 1, row 2 (no longer span 3)', () => {
+    expect(extractRuleBody(desktopStyles, '.project-carousel,\n.project-image-placeholder')).toMatch(
+      /^\s*grid-column:\s*1;\s*grid-row:\s*2;\s*$/,
+    )
+  })
+
+  it('places the body in column 2, row 2, aligned to the top', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card__body')).toMatch(
+      /grid-column:\s*2;[\s\S]*grid-row:\s*2;[\s\S]*align-self:\s*start;/,
+    )
+  })
+
+  it('stacks the body content in a column with a 16px gap', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card__body')).toMatch(
+      /display:\s*flex;[\s\S]*flex-direction:\s*column;[\s\S]*gap:\s*var\(--spacing-md\);/,
+    )
+  })
+
+  it('lets the body shrink below its min-content width', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card__body')).toMatch(/min-width:\s*0;/)
+  })
+
+  it('places description, chips and links no longer on the card grid', () => {
+    const rules = ['.project-card__description', '.technologies', '.project-links'].map((selector) =>
+      extractRuleBody(desktopStyles, selector),
+    )
+
+    expect(rules.filter((rule) => /grid-(column|row)/.test(rule))).toEqual([])
+  })
+
+  it('limits the description to 60ch', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card__description')).toMatch(/max-width:\s*60ch;/)
+  })
+
+  it('crops desktop images to 40 / 27', () => {
+    expect(extractRuleBody(desktopStyles, '.project-image')).toMatch(/aspect-ratio:\s*40 \/ 27;/)
+  })
+
+  it('keeps object-fit cover for the images', () => {
+    expect(extractRuleBody(desktopStyles, '.project-image')).toMatch(/object-fit:\s*cover;/)
+  })
+
+  it('sizes the desktop placeholder 40 / 27', () => {
+    // The standalone rule, not the `.project-carousel, .project-image-placeholder` grid rule.
+    expect(extractRuleBody(desktopStyles, '}\n\n.project-image-placeholder')).toMatch(/aspect-ratio:\s*40 \/ 27;/)
+  })
+
+  it('sizes the desktop links 44px high', () => {
+    expect(extractRuleBody(desktopStyles, '.project-link')).toMatch(/height:\s*44px;/)
+  })
+
+  it('pads the mobile card with --spacing-card-compact (20px)', () => {
+    expect(extractRuleBody(mobileStyles, '.project-card')).toMatch(/padding:\s*var\(--spacing-card-compact\);/)
+  })
+
+  it('keeps the 24px gap of the mobile card column', () => {
+    expect(extractRuleBody(mobileStyles, '.project-card')).toMatch(
+      /flex-direction:\s*column;[\s\S]*gap:\s*var\(--spacing-lg\);/,
+    )
+  })
+
+  it('sets the mobile title with --font-headline-md', () => {
+    expect(extractRuleBody(mobileStyles, '.project-card__title')).toMatch(/font:\s*var\(--font-headline-md\);/)
+  })
+
+  it('keeps the 24px rhythm inside the mobile body', () => {
+    expect(extractRuleBody(mobileStyles, '.project-card__body')).toMatch(/gap:\s*var\(--spacing-lg\);/)
+  })
+
+  it('keeps mobile images at 16 / 10', () => {
+    expect(extractRuleBody(mobileStyles, '.project-image')).toMatch(/aspect-ratio:\s*16 \/ 10;/)
+  })
+
+  it('keeps the mobile placeholder at 16 / 10', () => {
+    expect(extractRuleBody(mobileStyles, '.project-image-placeholder')).toMatch(/aspect-ratio:\s*16 \/ 10;/)
+  })
+
+  it('rounds the card with --radius-lg like the header bar (MS-24 RR3-1)', () => {
+    expect(extractRuleBody(desktopStyles, '.project-card')).toMatch(/border-radius:\s*var\(--radius-lg\);/)
+  })
+
+  it('sets no card radius on mobile (MS-24 RR3-1)', () => {
+    expect(extractRuleBody(mobileStyles, '.project-card')).not.toMatch(/border-radius/)
+  })
+
+  it('keeps the mobile links 48px high', () => {
+    expect(extractRuleBody(mobileStyles, '.project-link')).toMatch(/height:\s*48px;/)
   })
 })

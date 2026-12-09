@@ -35,8 +35,8 @@ body {
 
 /* ── Sections ─────────────────────────────────────────── */
 .section {
-  padding: var(--spacing-3xl) var(--page-padding-inline);
-  scroll-margin-top: var(--nav-height);
+  padding: 112px var(--page-padding-inline);
+  scroll-margin-top: 0;
 }
 
 .section__inner {
@@ -68,7 +68,7 @@ body {
     var(--gradient-border) border-box;
   border: 2px solid transparent;
   box-shadow: var(--shadow-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 }
 
 @media (min-width: 769px) {
@@ -83,7 +83,7 @@ body {
 
 @media (max-width: 768px) {
   .section {
-    padding: 48px 24px;
+    padding: 96px var(--page-padding-inline);
   }
 
   .section__title {
@@ -93,10 +93,6 @@ body {
 
   .section__subtitle {
     margin: 8px 0 32px;
-  }
-
-  .card {
-    border-radius: var(--radius-lg);
   }
 }
 
